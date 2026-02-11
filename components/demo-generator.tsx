@@ -186,8 +186,7 @@ export function DemoGenerator({ onGenerate, isGenerating }: DemoGeneratorProps) 
             How to use Seedance 2.0
           </h2>
           <p className="text-lg text-neutral-400 max-w-xl mx-auto leading-relaxed">
-            Start by clicking Slot 1 to pick one of the three hero demo clips. The first modal only shows those three videos.
-            Once you lock a section, Slots 2 and 3 can only pull from the rest of that section’s assets (output.mp4 stays hidden).
+            Select images or videos for each of the three slots below, then click Generate to create your video.
           </p>
         </div>
 
