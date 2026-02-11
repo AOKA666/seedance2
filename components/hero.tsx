@@ -1,11 +1,9 @@
 "use client"
 
-import { Suspense, useRef } from "react"
-import { Canvas } from "@react-three/fiber"
+import { useRef } from "react"
 import { motion } from "framer-motion"
 import { useGSAP } from "@gsap/react"
 import gsap from "gsap"
-import { Scene } from "@/components/scene"
 import { ArrowDown } from "lucide-react"
 
 export function Hero() {
@@ -60,18 +58,9 @@ export function Hero() {
   }
 
   return (
-    <div ref={container} className="relative w-full h-screen overflow-hidden">
-      {/* 3D Background */}
-      <div className="absolute inset-0 z-0">
-        <Canvas>
-          <Suspense fallback={null}>
-            <Scene />
-          </Suspense>
-        </Canvas>
-      </div>
-
-      {/* Gradient overlay for readability */}
-      <div className="absolute inset-0 z-[1] bg-gradient-to-b from-[#0a0a0a]/40 via-transparent to-[#0a0a0a]/80" />
+    <div ref={container} className="relative w-full h-screen overflow-hidden bg-[#0a0a0a]">
+      {/* Background gradient */}
+      <div className="absolute inset-0 bg-gradient-to-br from-[#1a1a2e]/50 via-transparent to-[#0a0a0a]" />
 
       {/* Content */}
       <div className="relative z-10 flex flex-col items-center justify-center h-full text-center px-4">

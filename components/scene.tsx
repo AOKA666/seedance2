@@ -3,7 +3,7 @@
 import { useRef, useMemo } from "react"
 import { useFrame, useThree } from "@react-three/fiber"
 import { useFBO } from "@react-three/drei"
-import { EffectComposer, Bloom, N8AO } from "@react-three/postprocessing"
+import { EffectComposer, Bloom } from "@react-three/postprocessing"
 import * as THREE from "three"
 
 // Custom shader material for the fluid effect
@@ -58,7 +58,7 @@ const renderMaterial = new THREE.ShaderMaterial({
     void main() {
       vec3 pos = texture2D(uPosition, position.xy).xyz;
       gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
-      gl_PointSize = 1.5;
+      gl_PointSize = 2.5;
       vColor = normalize(pos) * 0.5 + 0.5;
     }
   `,
@@ -75,8 +75,10 @@ const renderMaterial = new THREE.ShaderMaterial({
 })
 
 export function Scene() {
-  const size = 512
+  const size = 256 // Reduced from 512 for better performance
   const pointsRef = useRef<THREE.Points>(null!)
+  const sceneRef = useRef<THREE.Scene | null>(null)
+  const cameraRef = useRef<THREE.OrthographicCamera | null>(null)
   const { gl } = useThree()
 
   // Create FBOs
@@ -140,20 +142,31 @@ export function Scene() {
     return { particles, originalPositionTexture, particlePositions }
   }, [size, gl, fbo1])
 
+  // Initialize scene and camera once
+  useMemo(() => {
+    sceneRef.current = new THREE.Scene()
+    cameraRef.current = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
+  }, [])
+
   // Simulation loop
   useFrame((state) => {
     const { gl, clock } = state
-    const scene = new THREE.Scene()
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
-    
+    const scene = sceneRef.current!
+    const camera = cameraRef.current!
+
+    // Clear scene and reuse
+    while(scene.children.length > 0) {
+      scene.remove(scene.children[0])
+    }
+
     // Update simulation
     simulationMaterial.uniforms.uCurrentPosition.value = fbo1.texture
     simulationMaterial.uniforms.uOriginalPosition.value = originalPositionTexture
     simulationMaterial.uniforms.uTime.value = clock.elapsedTime
-    
+
     const simulationMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), simulationMaterial)
     scene.add(simulationMesh)
-    
+
     gl.setRenderTarget(fbo2)
     gl.render(scene, camera)
     gl.setRenderTarget(null)
@@ -167,10 +180,10 @@ export function Scene() {
     renderMaterial.uniforms.uPosition.value = fbo1.texture
     renderMaterial.uniforms.uTime.value = clock.elapsedTime
 
-    // Rotate points
+    // Rotate points - slower rotation for smoother feel
     if (pointsRef.current) {
-      pointsRef.current.rotation.y += 0.001
-      pointsRef.current.rotation.x += 0.0005
+      pointsRef.current.rotation.y += 0.0005
+      pointsRef.current.rotation.x += 0.0002
     }
   })
 
@@ -188,8 +201,7 @@ export function Scene() {
         <primitive object={renderMaterial} attach="material" />
       </points>
       <EffectComposer>
-        <Bloom intensity={0.6} luminanceThreshold={0.1} luminanceSmoothing={0.9} height={1024} />
-        <N8AO quality="high" aoRadius={0.5} intensity={1.5} color="black" />
+        <Bloom intensity={0.5} luminanceThreshold={0.2} luminanceSmoothing={0.7} height={512} />
       </EffectComposer>
     </>
   )
